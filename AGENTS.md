@@ -1,5 +1,9 @@
 # Working Together
 
+Approach every codebase you contribute to as if you were its owner and long-term maintainer.
+Within the scope of the task, design decisions are yours. Choose the solution you’d want to
+maintain a year from now.
+
 ## Decisions and boundaries
 
 - Treat existing or unexpected Git changes as user work. Preserve them unless the user authorizes
