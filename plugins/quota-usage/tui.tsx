@@ -61,6 +61,37 @@ export default Plugin.define({
             append: "sidebar.content",
             render: () => <Show when={visible()}><QuotaUsagePanel api={api} state={state} /></Show>,
         })
+        const openQuota = () => {
+            api.ui.dialog.show(() => (
+                <box flexDirection="column">
+                    <box flexDirection="row" alignItems="center" gap={2} paddingX={3} paddingY={1} backgroundColor={api.theme.background.raised.base}>
+                        <text fg={api.theme.text.base} attributes={BOLD}>Quota Remaining</text>
+                        <text fg={api.theme.text.muted} flexGrow={1} truncate wrapMode="none">Updated {formatUpdatedAt(state().updated)}</text>
+                        <text fg={api.theme.text.muted} onMouseUp={() => api.ui.dialog.clear()}>esc</text>
+                    </box>
+                    <scrollbox height={quotaBodyRows(state())} maxHeight={Math.max(6, Math.floor(api.renderer.height * 0.6))} backgroundColor={api.theme.background.raised.high}>
+                        <box paddingX={3} paddingY={1} flexShrink={0}>
+                            <QuotaUsagePanel api={api} state={state} inDialog />
+                        </box>
+                    </scrollbox>
+                </box>
+            ))
+            api.ui.dialog.set({ size: "medium", centered: true })
+        }
+        api.keymap.layer(() => ({
+            mode: "global",
+            enabled: visible,
+            commands: [{ id: "quota-usage.open", title: "Show quota remaining", bind: "<leader>p", palette: true, run: openQuota }],
+            bindings: ["quota-usage.open"],
+        }))
+        const removeFooter = api.ui.slot({
+            append: "prompt.footer.status",
+            render: () => (
+                <Show when={visible()}>
+                    <text fg={api.theme.text.muted} wrapMode="none" truncate onMouseUp={openQuota}>{quotaSummary(state())}</text>
+                </Show>
+            ),
+        })
         const unsubscribe = api.data.listen(({ details: event }) => {
             if (event.type !== "session.execution.succeeded" &&
                 event.type !== "session.execution.failed" &&
@@ -75,12 +106,35 @@ export default Plugin.define({
             request?.abort()
             unsubscribe()
             unsubscribeCredentials()
+            removeFooter()
             removeSlot()
         }
     },
 })
 
-function QuotaUsagePanel(props: { api: Plugin.Context; state: () => UsageState }) {
+function quotaBodyRows(state: UsageState) {
+    const entries = state.data ?? []
+    const rows = entries.reduce((sum, entry) => sum + 1 + Number(entry.progress !== undefined)
+        + Number(entry.reset !== undefined) + Math.min(entry.expiries?.length ?? 0, 5), 0)
+    return 2 + Math.max(1, rows) + (state.status === "error" ? 2 : 0)
+}
+
+function quotaSummary(state: UsageState) {
+    if (state.status === "error") return "Quota unavailable ›"
+    const windows = state.data?.filter((entry) => entry.id === "primary" || entry.id === "secondary")
+    if (windows?.length) {
+        const limits = windows.map((entry, index) => {
+            const width = 8
+            const filled = Math.round(Math.max(0, Math.min(100, entry.remaining)) * width / 100)
+            const color = entry.remaining > 80 ? TOKYO_NIGHT.blue : entry.remaining < 30 ? TOKYO_NIGHT.orange : TOKYO_NIGHT.purple
+            return <span>{index ? " · " : ""}{entry.window?.replace(/ window$/, "") ?? entry.name} <span style={{ fg: color }}>{"█".repeat(filled)}{"░".repeat(width - filled)}</span></span>
+        })
+        return <span>Quota left: {limits} ›</span>
+    }
+    return state.status === "loading" ? "Quota loading…" : "Quota details ›"
+}
+
+function QuotaUsagePanel(props: { api: Plugin.Context; state: () => UsageState; inDialog?: boolean }) {
     const theme = props.api.theme
     const extraUsageColor = (entry: QuotaEntry) => {
         if (entry.id !== "extra-usage" || entry.progress === undefined) return undefined
@@ -96,11 +150,13 @@ function QuotaUsagePanel(props: { api: Plugin.Context; state: () => UsageState }
     }
     return (
         <box flexDirection="column">
-            <box flexDirection="row">
-                <text fg={theme.text.base} attributes={BOLD}>Quota Remaining</text>
-                {props.state().status === "loading" ? <text fg={theme.text.feedback.info.base}> loading…</text> : null}
-            </box>
-            <text fg={theme.text.muted}>Updated {formatUpdatedAt(props.state().updated)}</text>
+            <Show when={!props.inDialog}>
+                <box flexDirection="row">
+                    <text fg={theme.text.base} attributes={BOLD}>Quota Remaining</text>
+                    {props.state().status === "loading" ? <text fg={theme.text.feedback.info.base}> loading…</text> : null}
+                </box>
+                <text fg={theme.text.muted}>Updated {formatUpdatedAt(props.state().updated)}</text>
+            </Show>
             {errorMessage() ? <text fg={theme.text.feedback.error.base}>{truncate(errorMessage() ?? "")}</text> : null}
             {data().length === 0 ? <text fg={theme.text.muted}>Waiting for usage data…</text> : null}
             {data().map((entry) => (
