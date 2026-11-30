@@ -5,6 +5,7 @@ import { createSignal, Show } from "solid-js"
 import { QuotaUsageRpc, type QuotaEntry, type QuotaResult } from "./rpc.js"
 
 const BOLD = createTextAttributes({ bold: true })
+const POLL_INTERVAL_MS = 3 * 60 * 1000
 const TOKYO_NIGHT = { blue: "#7aa2f7", purple: "#bb9af7", orange: "#ff9e64" } as const
 
 function quotaColor(value: number, urgent: number, warning: number) {
@@ -31,8 +32,11 @@ export default Plugin.define({
         const [state, setState] = createSignal<UsageState>({ status: "loading" })
         const [visible, setVisible] = createSignal(true)
         let request: AbortController | undefined
+        let pollTimer: ReturnType<typeof setTimeout> | undefined
 
         const refresh = async () => {
+            clearTimeout(pollTimer)
+            pollTimer = setTimeout(refresh, POLL_INTERVAL_MS)
             request?.abort()
             const controller = new AbortController()
             request = controller
@@ -103,6 +107,7 @@ export default Plugin.define({
         const unsubscribeCredentials = api.data.on("credential.switched", () => void refresh())
         void refresh()
         return () => {
+            clearTimeout(pollTimer)
             request?.abort()
             unsubscribe()
             unsubscribeCredentials()
