@@ -127,7 +127,7 @@ function quotaSummary(state: UsageState) {
             const width = 8
             const filled = Math.round(Math.max(0, Math.min(100, entry.remaining)) * width / 100)
             const color = entry.remaining > 80 ? TOKYO_NIGHT.blue : entry.remaining < 30 ? TOKYO_NIGHT.orange : TOKYO_NIGHT.purple
-            return <span>{index ? " · " : ""}{entry.window?.replace(/ window$/, "") ?? entry.name} <span style={{ fg: color }}>{"█".repeat(filled)}{"░".repeat(width - filled)}</span></span>
+            return <span>{index ? " · " : ""}{Math.round(entry.remaining)}% <span style={{ fg: color }}>{"█".repeat(filled)}{"░".repeat(width - filled)}</span></span>
         })
         return <span>Quota left: {limits} ›</span>
     }
