@@ -239,8 +239,10 @@ Then('the table, diagram, code block, and URL are unchanged', async function () 
 Then('the document still names CacheBox and its TTL of 60 seconds', async function () {
   const text = plain(await document(this));
   contains(text, 'CacheBox');
-  const claims = text.split(/[.!?;]/).filter((claim) => !/\b(?:not|never)\b/i.test(claim));
-  assert.match(claims.join('.'), /(?:\bTTL\b[^.]{0,40}\b|\bentries\s+expire\s+after\s+)60\s*(?:seconds|s)\b/i);
+  const claims = text.split(/[.!?;,]|\b(?:and|but)\b/i)
+    .filter((claim) => !/\b(?:not|never|no)\b|n['’]t\b/i.test(claim));
+  assert.match(claims.join('.'),
+    /(?:\bTTL\b[^.]{0,40}\b|\bentries\s+expire\s+after\s+)60\s*(?:seconds|s)\b|\b60[- ]second TTL\b/i);
 });
 Then('it still states that expiration is handled on the next read', async function () {
   const affirmative = plain(await document(this))

@@ -13,7 +13,7 @@ description: Proactively simplify recently modified code while preserving exact 
 
 ## Guardrails
 
-- Do not change performance characteristics unless requested.
+- Preserve performance characteristics unless the user requests a change to them.
 - Avoid dense one-liners, nested ternaries, and optimizations that reduce readability.
 - Remove obsolete relocation comments when moving or deleting code.
 - Add comments only to explain unclear code.

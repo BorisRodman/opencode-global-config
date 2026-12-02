@@ -16,7 +16,7 @@ remove these environments. For flags beyond the recipes below, use `workmux <com
    what is needed for a useful handoff; let the worker investigate its implementation.
 2. Check project `.workmux.yaml` and relevant global configuration before provisioning. Creation can
    copy or link files, run hooks, and start configured pane commands. Use `workmux config reference`
-   for configuration details; do not assume creation is only a Git operation.
+   for configuration details.
 3. Write a prompt file with the outcome, context, allowed changes, verification, and stopping
    conditions. Preserve the user's limits on commits, pushes, and external changes.
 4. Run from the target repository, using an absolute prompt path:
@@ -27,11 +27,12 @@ remove these environments. For flags beyond the recipes below, use `workmux <com
 
 The working directory selects the repository; `--parent-session` selects the tmux session for
 window-mode targets. They are independent. Pass the session explicitly when placement matters:
-background tools can lack `$TMUX_PANE`. Workmux creates a missing parent session; do not create a
-separate tmux window or session first. Use `--mode window` to override a configured session mode.
+background tools can lack `$TMUX_PANE`. Run `workmux add` directly: it creates a missing parent
+session, so skip manual tmux window or session creation. Use `--mode window` to override a
+configured session mode.
 
 Use `--target-name` only to override the terminal target name. Use `--name` to override the worktree
-handle. Do not move existing edits with `--with-changes` unless requested.
+handle. Use `--with-changes` only when the user requests moving existing edits.
 
 ### Worktree without an agent
 
@@ -40,8 +41,8 @@ workmux add <local-branch> --headless --json
 ```
 
 Headless creation still applies file operations and hooks, but starts no terminal or agent.
-Use the returned handle, worktree path, and working directory. Do not combine this mode with prompts
-or multiplexer options. The worktree persists until removed; `workmux open <handle>` can attach a
+Use the returned handle, worktree path, and working directory. Omit prompts and multiplexer options
+in headless mode. The worktree persists until removed; `workmux open <handle>` can attach a
 managed terminal later.
 
 ## Monitor and follow up
@@ -64,9 +65,9 @@ Inspect the worker's changes and verification evidence before reporting completi
 
 ## Finish and clean up
 
-Follow the project's integration workflow and the user's authorization. Do not infer permission to
-commit, merge, or discard changes from permission to create a worktree. Check the target and its Git
-state before cleanup; retain evidence outside any directory being removed.
+Follow the project's integration workflow. Permission to create a worktree covers creation only.
+Committing, merging, or discarding changes needs its own authorization. Check the target and its
+Git state before cleanup; retain evidence outside any directory being removed.
 
 | Intent | Command | Effect |
 | --- | --- | --- |
@@ -79,4 +80,5 @@ state before cleanup; retain evidence outside any directory being removed.
 
 Use explicit targets. Confirm the configured merge strategy and hooks before merging. Force removal
 can discard uncommitted work; use it only with explicit authorization. After cleanup, check
-`workmux list` and report what remains. Do not assume companion slash-command skills are installed.
+`workmux list` and report what remains. Check that companion slash-command skills are installed
+before relying on them.

@@ -11,8 +11,8 @@ description: >-
 
 ## Defaults for Action-Oriented Responses
 
-Apply only relevant rules. Do not invent actions, estimates, progress, or follow-up work for factual
-or explanatory answers.
+Apply only relevant rules. For factual or explanatory questions, give the answer. Include actions,
+estimates, progress, or follow-up work only when the request and evidence support them.
 
 - Start with the answer or smallest useful next action.
   Put a command or path first when it is the answer.

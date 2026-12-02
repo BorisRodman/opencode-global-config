@@ -27,12 +27,12 @@ Check the implementation, callers, tests, configuration and decision records as 
   records. Cite the full path before removing the duplicate.
 
 When keeping a comment that a code change could make unnecessary, name the exact symbol
-and recommend the smallest change that would express the same information. Leave that
-change as a follow-up; do not apply it during comment cleanup.
+and recommend the smallest change that would express the same information. Report that change
+as a follow-up and leave the implementation untouched.
 
 If evidence, a suitable record, access or authorization is missing, keep the comment and
-report what is needed. Preserve existing edits, code and significant whitespace; do not
-reformat, move code or remove blank lines for credit.
+report what is needed. In source files, preserve existing edits, code placement, formatting,
+significant whitespace, and surrounding blank lines.
 
 Review the incremental diff. Count contiguous comment blocks separately from physical source
 lines removed: a five-line standalone block counts as five lines; an inline suffix counts

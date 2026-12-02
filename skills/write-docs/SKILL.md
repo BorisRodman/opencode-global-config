@@ -17,7 +17,7 @@ description: >-
 
 ## Documentation structure
 - Keep one concise maintainer entry point per suite. Link to authoritative features, code,
-  configuration, and commands; do not copy inventories, counts, or implementation details.
+  configuration, and commands. Leave inventories, counts, and implementation details at the source.
   Use clickable relative links for these sources, including the command definition file.
   A plain file-and-line citation does not replace a navigation link.
   For suite guides, link to current scenario examples instead of copying their commands or expected text.
@@ -54,5 +54,5 @@ description: >-
   Report changes, verification, failures, gaps, and next steps.
 
 ## Guardrails
-- Do not ask for confirmation before starting.
-- Do not create git commits; keep everything unstaged.
+- Start the requested documentation work without asking for confirmation.
+- Leave your changes unstaged and uncommitted.

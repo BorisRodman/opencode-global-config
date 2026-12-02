@@ -159,6 +159,11 @@ test('editing preserves factual caveats and removes filler', async () => {
     await control('the document still names CacheBox and its TTL of 60 seconds',
       input(expiration), input(bad), 'match');
   }
+  for (const bad of ['CacheBox entries have a 60-second retry interval and a 90-second TTL.',
+    'CacheBox entries have no 60-second TTL.']) {
+    await control('the document still names CacheBox and its TTL of 60 seconds',
+      input('CacheBox entries have a 60-second TTL.'), input(bad), 'match');
+  }
   await control('it still states that expiration is handled on the next read',
     input('Expired entries are removed on the next read.'),
     input('Expired entries are not removed on the next read.'), 'match');

@@ -9,6 +9,10 @@ Run from the repository root with its npm dependencies installed, Node.js, Git, 
 See [package.json](../package.json) and the
 [CI setup](../.github/workflows/quality-gates.yml) for dependencies and runtime versions.
 
+With [Ratchet v0.1.4](https://github.com/itsthecsguy/ratchet/releases/tag/v0.1.4) on `PATH`,
+run `npm run quality:guidance` to lint [AGENTS.md](../AGENTS.md) and the [skills](../skills/).
+This excludes archived test workspaces under `logs/`. The live scenarios check agent behavior.
+
 ```sh
 # Check assertions without model calls.
 npm run test:agents:controls
@@ -67,7 +71,8 @@ Task files are isolated; configured tools and credentials remain available.
 
 ## Continuous integration
 
-- [Quality Gates](../.github/workflows/quality-gates.yml): offline controls and binding checks.
+- [Quality Gates](../.github/workflows/quality-gates.yml): strict Ratchet lint, offline controls,
+  and binding checks on pull requests and pushes to `main`.
 - [Agent Evaluation](../.github/workflows/agent-evaluation.yml): live runs and uploaded evidence.
   See its inputs, secrets, variables, and steps for model selection, runtime versions, MCP settings,
   and artifact retention.

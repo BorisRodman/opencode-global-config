@@ -15,9 +15,10 @@ require a script.
 - Complete one unit manually. Compare the tool's output on that unit with the manual result.
   Make repeated runs safe.
 - For analysis and checks, establish expected results independently of the tool.
-  Verify valid, invalid or boundary, and incomplete inputs. Failures and missing evidence must not
-  appear successful.
-- Run the tool yourself when it can process the batch. Do not delegate manual repetition.
+  Verify valid, invalid or boundary, and incomplete inputs. Report failures and missing evidence
+  explicitly. Reserve success for verified results.
+- Run the tool yourself when it can process the batch. Exclude repetitive manual work from
+  delegated tasks.
   When delegation is useful, give all delegates one shared skill with the procedure, verification
   requirements, and scope boundaries. Keep that skill outside their write scope.
 - In the handoff, give the rerunnable command, input paths, and actual results.

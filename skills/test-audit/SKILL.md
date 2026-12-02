@@ -26,10 +26,10 @@ Before adding a test, identify:
 4. Any production export, flag, wrapper, or injection hook needed only by tests.
    Test the real boundary instead of adding such a seam.
 
-Do not add the test without these answers. Reject [junk patterns](#junk-patterns) unless they meet
+Omit the test if any answer is missing. Reject [junk patterns](#junk-patterns) unless they meet
 the [retention bar](#retention-bar). Rewrite tests that fail after behavior-preserving refactors.
 For bug fixes, demonstrate the intended failure before the fix and success after the owner-boundary
-repair. Keep one regression at that boundary; do not repeat it through every layer.
+repair. Cover that regression once, at the owning boundary.
 
 ## Junk patterns
 
@@ -48,7 +48,8 @@ repair. Keep one regression at that boundary; do not repeat it through every lay
 
 ## Value bar
 
-Tests must protect behavior, a credible regression, or an independent contract.
+Keep a test only when it protects behavior or an independent contract, or catches a credible
+regression.
 For existing tests, failure after source reorganization is evidence to investigate, not permission
 to delete. Before judging a candidate, read its complete test and production owner, entry point,
 callers, callees, sibling implementations, overlapping tests, CI routing, and relevant history.
@@ -65,8 +66,8 @@ Keep independent public API, plugin SDK, protocol, config, migration, storage, s
 default, prompt-byte, generated cross-language, package, release, and architecture contracts.
 Keep observable call ordering and credible regressions.
 
-Source inspection can be the cheapest independent guard: it must detect contract changes to
-user-facing keys, bytes, or paths and survive identifier-only refactors.
+Use source inspection as an independent guard only if it detects contract changes to user-facing
+keys, bytes, or paths and survives identifier-only refactors.
 Static or slow tests are not automatically disposable. Prove that apparent implementation checks
 lack independent value before removing them. Reproduce retained baseline failures as possible
 product bugs and repair the owner instead of deleting coverage.
@@ -83,12 +84,14 @@ A missing field blocks deletion.
 Choose one coherent owner-boundary batch. Remove obsolete test-only seams and dead production paths
 without compatibility aliases. Move retained regressions to their canonical owners.
 Consolidate repeated package or dependency assertions into one generic contract.
+
+<!-- ratchet: advice -->
 Prefer fewer production lines. Do not replace deleted tests with equivalent implementation checks
 or treat uncertain candidates as cleanup.
 
 ## Validation
 
-Do not edit source or tests during an active run in the same checkout.
+Keep source and tests unchanged in the checkout until its active run finishes.
 Use the repository's runner, supported environment, and path or name filters.
 
 1. Run the smallest owner and sibling suites.

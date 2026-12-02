@@ -8,7 +8,7 @@ description: >-
 # Review Change
 
 Check whether a change implements the request and whether its code is sound.
-Review only. Do not edit files, stage, commit, or publish findings unless the user authorizes it.
+Review only. Edits, staging, commits, and publication of findings each need user authorization.
 
 ## Establish scope
 
@@ -16,13 +16,14 @@ Review only. Do not edit files, stage, commit, or publish findings unless the us
    Resolve the baseline to a commit and record the exact diff scope.
    For a branch review, use its merge base with the requested target.
    For working-tree changes, include staged and unstaged changes and relevant untracked files.
-   Do not silently exclude local changes or substitute a different baseline.
-   Ask a focused question if the baseline cannot be determined.
+   Explain any exclusions. Use the requested baseline; ask a focused question if it is unclear
+   or needs to change.
 2. Find the requirements in the current request, supplied spec, or linked ticket.
    Read referenced sources when accessible and authorized.
-   Separate explicit requirements from assumptions. Do not infer requirements from the new code.
+   Derive requirements from those sources, independently of the proposed implementation.
+   Label assumptions separately.
    If no source is available, ask for it and continue the code-quality review.
-   Mark requirements coverage as unavailable; do not report it as passed.
+   Report requirements coverage as unavailable in that case.
 3. Read applicable repository instructions and coding standards.
    Give both reviewers the same baseline, file scope, and access boundaries.
    Supply both reviewers the same captured diff, changed-file list, and relevant untracked content.
@@ -32,7 +33,7 @@ Review only. Do not edit files, stage, commit, or publish findings unless the us
 ## Independent reviews
 
 Start two read-only subagents in parallel when requirements are available.
-Do not give either reviewer the other reviewer's findings.
+Keep each reviewer's findings private from the other reviewer.
 
 - **Requirements:** Use a general agent.
   Supply the requirements and the common review scope.
@@ -54,7 +55,7 @@ If a reviewer fails, report the incomplete axis rather than treating silence as 
 Check findings against their cited sources. Remove unsupported claims.
 Keep requirements and code-quality results separate; one clean axis cannot cancel the other.
 If a finding concerns both axes, cross-reference it instead of hiding either consequence.
-Do not claim runtime verification from source inspection or a reviewer's unsupported report.
+Claim runtime verification only with evidence of execution. Label source-only conclusions as such.
 Check that the reviewed scope did not change during the review. Disclose any resulting coverage gap.
 
 Return:
@@ -66,4 +67,4 @@ Return:
 
 For each finding, state its impact and a concrete correction direction.
 Say "no findings" only for an axis that was reviewed.
-Keep the report concise. Do not manufacture findings to fill either section.
+Keep the report concise. Include only findings supported by the review evidence.

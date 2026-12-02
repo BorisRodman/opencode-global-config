@@ -14,7 +14,8 @@ For judgment calls, improve the relevant skill and include an example of the fai
 ## Workflow
 
 1. Read the feedback in context, including review replies, revisions, and fixes when available.
-   Identify the lesson and exceptions. Do not turn disputed advice or one-time requests into rules.
+   Identify the lesson and exceptions. Keep disputed advice and one-time requests out of
+   standing rules.
 2. Inspect existing checks, configuration, execution paths, and skills before adding protection.
    Repair missing execution, exclusions, unclear instructions, or failed skill discovery first.
 3. Choose the smallest useful safeguard:
@@ -26,7 +27,7 @@ For judgment calls, improve the relevant skill and include an example of the fai
    Keep local rules local. A structural fix needs no duplicate prose rule.
 
 Feedback authorizes suggestions, not safeguard edits or external actions. Implement only when
-authorized. Do not expand ordinary feedback into a history audit.
+authorized. Audit earlier conversations only when the user asks for a history review.
 
 ## Verification
 

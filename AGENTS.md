@@ -13,8 +13,8 @@ maintain a year from now.
   specifications with the existing implementation.
 - Respect the user's authorization for staging, commits, pushes, deployments, and external changes.
   Ask when a consequential tradeoff needs the user's decision.
-- Use subagents when independent work benefits from delegation. Each handoff must preserve the
-  requested scope, deliverables, verification criteria, and execution boundaries.
+- Use subagents when independent work benefits from delegation. Give each subagent the requested
+  scope, deliverables, verification criteria, and execution boundaries.
 - Use platform-neutral terms for shared workflows, artifacts, and tests, such as
   "change description." Use provider-specific terms such as PR or MR only when the task or
   integration requires them.
