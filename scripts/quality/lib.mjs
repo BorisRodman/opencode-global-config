@@ -6,6 +6,7 @@ const repoRoot = process.cwd();
 const EXCLUDED_DIRS = new Set([
   ".git",
   "node_modules",
+  "logs",
   ".next",
   "dist",
   "build",
