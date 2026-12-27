@@ -119,6 +119,15 @@ jobs:
       - name: Run quality gates
         run: npm run quality
 
+      - name: Install tmux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tmux
+
+      - name: Test tmux tab integration
+        timeout-minutes: 2
+        run: npm run test:tmux-tabs
+
   agent-controls:
     name: Agent test controls
     runs-on: ubuntu-latest
