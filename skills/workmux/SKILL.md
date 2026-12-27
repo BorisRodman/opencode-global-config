@@ -33,6 +33,16 @@ remove these environments. For flags beyond the recipes below, use `workmux <com
   Inspect the pane and start the worker there if it shows a shell.
 - **New worktree:** Use `workmux add` with the requested base and the worker layout below.
 
+### Brief a new worker
+
+Write for a fresh session that cannot see this conversation. Preserve the user's wording where
+nuance matters, including later corrections. Point to sources the worker can access and include
+essential context from sources it cannot. Explain why the outcome matters, who owns adjacent work,
+and why any limits or exceptions apply. Separate your observations and hypotheses from user decisions.
+Describe what success looks like and what evidence would demonstrate it. Unless the user or project
+requires a method, leave implementation and verification choices to the worker. Before dispatch,
+check that the brief stands alone without repeating inherited guidance.
+
 ### Select the worker model
 
 Start the full OpenCode TUI in the requested pane. The status plugin tracks sessions through TUI tabs and routes.
