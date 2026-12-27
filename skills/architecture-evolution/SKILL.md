@@ -4,7 +4,7 @@ description: >-
   Design a new system from requirements, diagnose recurring architectural pain, or
   evolve an existing codebase through a staged refactor. Use for domain boundaries,
   ownership, dependency rules, architecture proposals, migration roadmaps, coordinated
-  delivery, architecture fitness checks and verification against an intended design.
+  delivery, architecture fitness checks and alignment with a reference implementation.
   Supports individual phases and resuming a campaign. Prefer narrower skills for
   routine implementation or review of a single diff.
 disable-model-invocation: true
@@ -19,6 +19,12 @@ makes it, including when inputs are incomplete or the system fails.
 
 Infer both from the request and existing decisions. Announce the outcome in one sentence.
 Read only the guides needed for the current phase. Paths are relative to this skill.
+
+When the user asks to match a reference architecture or assess the gap, also follow
+[reference comparison](references/comparison.md) through the requested phase, including on resume.
+For "bring X up to Y's standard" without an approved target, deliver a gap assessment,
+proposed boundaries and acceptance criteria first. Seek approval before implementation.
+When the user requests only a diagnosis, keep it read-only.
 
 | Request | Start here | Deliver |
 | --- | --- | --- |
