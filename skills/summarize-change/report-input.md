@@ -27,7 +27,7 @@ For a guided review, add `flows` to the same object. Here is an illustrative val
         "body": "The scan handler supplies the shelf and bin from the ticket. The formatter joins them in print order. The printer prepends PICK to that address.",
         "excerpts": [
           {
-            "code": "return `${ticket.shelf}/${ticket.bin}`;",
+            "code": "return ticket.shelf + '/' + ticket.bin;",
             "source": "b72fa64:src/collection.js:12",
             "url": "https://review.example.invalid/parcel-desk/blob/b72fa64/src/collection.js#L12"
           }

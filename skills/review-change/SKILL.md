@@ -69,7 +69,7 @@ the same caller and input, what would the next operation read or change if only 
 were removed?
 
 - Fix the producer if it can prevent the invalid state for all supported callers.
-- Remove the guard if an established guarantee makes it redundant for every supported caller.
+- If an established guarantee makes the check redundant for every supported caller, recommend deleting it.
 - Keep it if removal permits a concrete failure. Name the caller, input, and effect.
 - If the decision depends on an unknown guarantee, name it and withhold that finding.
   An input missing from a sample is not proof that the producer cannot supply it.

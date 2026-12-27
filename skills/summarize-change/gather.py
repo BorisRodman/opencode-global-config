@@ -219,7 +219,15 @@ def display_local_bytes(files, diff, warnings):
 
 
 def local_evidence(out, endpoints):
-    env = {**os.environ, "LC_ALL": "C", "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+    # Local Git reads need repository context, not unrelated credentials.
+    keys = (
+        "PATH", "HOME", "USERPROFILE", "SYSTEMROOT", "XDG_CONFIG_HOME", "TMPDIR", "TEMP", "TMP",
+        "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+        "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM", "GIT_NO_REPLACE_OBJECTS",
+    )
+    env = {key: os.environ[key] for key in keys if key in os.environ}
+    env.update(LC_ALL="C", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
     run_git = partial(git, "--no-optional-locks", "-c", "core.fsmonitor=false",
                       "-c", "diff.autoRefreshIndex=false", env=env, errors="surrogateescape")
     root = None

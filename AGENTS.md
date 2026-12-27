@@ -52,7 +52,7 @@ Ask the user to resolve consequential tradeoffs.
   high-impact examples. Skip routine exploration and isolated mistakes.
   Include the cause, observable cost and smallest preventive change.
   Consider code, documentation, tooling, skills and instructions.
-  Do not expand scope or file issues without authorization.
+  Get authorization before expanding scope or filing issues.
 
 ## Communication
 
