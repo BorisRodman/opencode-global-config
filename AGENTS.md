@@ -48,6 +48,11 @@ Ask the user to resolve consequential tradeoffs.
 - Report results, evidence, exact blockers and gaps.
   Distinguish implementation from local, CI and runtime verification.
   Separate hypotheses from evidence. Back performance claims with before-and-after measurements.
+- If avoidable friction slowed your work, report up to two
+  high-impact examples. Skip routine exploration and isolated mistakes.
+  Include the cause, observable cost and smallest preventive change.
+  Consider code, documentation, tooling, skills and instructions.
+  Do not expand scope or file issues without authorization.
 
 ## Communication
 
