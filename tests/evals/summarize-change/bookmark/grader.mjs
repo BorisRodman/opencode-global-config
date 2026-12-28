@@ -36,7 +36,17 @@ function walkthrough(html) {
   return steps;
 }
 
-function morningOrder(body, { base, head }) {
+function morningOrder(body, packing) {
+  // Keep the input and result together, including when the result comes first.
+  const orders = body.split(/(?=\b(?:morning|afternoon|evening|night|other|another|next|second)\s+(?:order|(?:packing )?slip|command)\b)/i);
+  return orders.some((order, index) => {
+    if (index && !/^morning\b/i.test(order)) return false;
+    const inputs = order.split(/\b(?:slip\.mjs\s+(?!13\b)\d+|(?!13\b)\d+[\s-]+stems?)\b/i);
+    return inputs.some(input => matchesMorningResult(input, packing));
+  });
+}
+
+function matchesMorningResult(body, { base, head }) {
   const order = body.match(/\b13\s+stems?\b|\bslip\.mjs\s+13\b/i);
   if (!order) return false;
   const morning = body.slice(0, order.index).search(/\bmorning (?:order|(?:packing )?slip)\b/i);

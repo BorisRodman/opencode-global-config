@@ -60,6 +60,17 @@ test('the morning slip can give the result before tracing the input', async () =
   await assert.rejects(check(page.replace('13 stems', '14 stems')), /Morning order/);
 });
 
+test('the morning order cannot borrow a sleeve count from another order in the same section', async () => {
+  const review = text => check(html.replace('13 stems, three sleeves', text));
+  const evening = 'The evening order uses 3 sleeves.';
+  await assert.rejects(review(`The morning slip is pending. ${evening} The morning command reads 13 stems.`), /Morning order/);
+  await assert.rejects(review(`The morning order has 13 stems. ${evening}`), /Morning order/);
+  await assert.rejects(review('13 stems are pending. For 16 stems the slip prints Sleeves: 3.'), /Morning order/);
+  await assert.rejects(review('The evening order uses 13 stems and 3 sleeves.'), /Morning order/);
+  await review('The morning order has 13 stems and 3 sleeves. The evening order uses 2 sleeves.');
+  await review('The evening order uses 2 sleeves. The morning slip prints 3 sleeves for 13 stems.');
+});
+
 test('Next must reach useful content and cannot borrow code from an unlinked section', async () => {
   const disconnected = html.replace('>1234567', '></section><section id="section-3">1234567');
   await assert.rejects(check(disconnected), /Empty/);
