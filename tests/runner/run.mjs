@@ -91,7 +91,7 @@ async function run(scenario, arm, attempt) {
   let start;
   try {
     assert.ok(scenario.rubric || Object.keys(scenario.checks).length, `No checks for ${id}`);
-    await prepare(world, id, { scenario, configure: root => configure(world, root, removed, omitSection) });
+    await prepare(world, id, { scenario, configure: root => configure(world, root, removed, omitSection, scenario.omitBefore) });
     if (scenario.contrast) await contrastSkill(world.config, skill, scenario.contrast, arm);
     await scenario.setup?.(world);
     await prepareShell(world);

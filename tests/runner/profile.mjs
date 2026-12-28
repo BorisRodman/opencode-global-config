@@ -14,7 +14,7 @@ export async function fingerprint(directory) {
   return hash.digest('hex');
 }
 
-export async function configure(world, root, removed, omitSection) {
+export async function configure(world, root, removed, omitSection, omitBefore) {
   const config = path.join(root, 'config/opencode');
   // Keep local-only commands and private skill resources out of the public benchmark.
   const tracked = await command('git', ['ls-files', '-z', '--', 'skills', 'agents', 'commands'],
@@ -33,9 +33,18 @@ export async function configure(world, root, removed, omitSection) {
   let instructions = await readFile(path.join(repositoryRoot, 'AGENTS.md'), 'utf8');
   if (omitSection) {
     const sections = instructions.split(/(?=^##? )/m);
-    const kept = sections.filter(text => text.split(/\r?\n/, 1)[0] !== `## ${omitSection}`);
-    assert.equal(sections.length - kept.length, 1, `Expected one AGENTS.md section: ${omitSection}`);
-    instructions = kept.join('');
+    const matches = sections.filter(text => text.split(/\r?\n/, 1)[0] === `## ${omitSection}`);
+    assert.equal(matches.length, 1, `Expected one AGENTS.md section: ${omitSection}`);
+    const [section] = matches;
+    let retained = '';
+    if (omitBefore) {
+      const starts = [...section.matchAll(/\r?\n(?:[ \t]*\r?\n)+/g)].map(m => m.index + m[0].length);
+      const boundaries = starts.filter(offset => section.startsWith(omitBefore, offset));
+      assert.equal(boundaries.length, 1, `Expected one retained paragraph starting with ${omitBefore}`);
+      assert.ok(boundaries[0] > starts[0], 'Empty instruction range');
+      retained = section.slice(0, starts[0]) + section.slice(boundaries[0]);
+    }
+    instructions = sections.map(text => text === section ? retained : text).join('');
   }
   await writeFile(path.join(config, 'AGENTS.md'), instructions);
   const sourceConfig = JSON.parse(await readFile(path.join(repositoryRoot, 'opencode.json'), 'utf8'));

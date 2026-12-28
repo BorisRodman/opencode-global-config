@@ -49,7 +49,10 @@ async function instructionText(skill, { instruction, startsWith }) {
 }
 
 async function load(root, folder, prompt, spec, files) {
-  const { id, title, section, without, with: proposal } = spec;
+  const { id, title, section, omitBefore, without, with: proposal } = spec;
+  if (omitBefore !== undefined) {
+    assert.ok(section && typeof omitBefore === 'string' && omitBefore.trim(), `${id}: expected a section and retained paragraph prefix`);
+  }
   const skill = section ? `AGENTS.md#${section}` : folder;
   if (folder === 'agents') assert.match(section, /^[A-Za-z][\w -]*$/);
   else assert.equal(section, undefined);
@@ -101,7 +104,7 @@ async function load(root, folder, prompt, spec, files) {
     }
   }
   return {
-    ...grader, ...common, section, required: section ? [] : [skill], forbidden: [],
+    ...grader, ...common, section, omitBefore, required: section ? [] : [skill], forbidden: [],
   };
 }
 

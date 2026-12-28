@@ -60,6 +60,19 @@ test('a guidance comparison preserves all skills and all other instructions', as
   await assert.rejects(configure({}, await temporary(t), undefined, 'Missing'), /Expected one AGENTS/);
 });
 
+test('the handoff control keeps procedure guidance and changes only the communication introduction', async t => {
+  const [scenario] = await valueCases(['agents/decision-handoff'], { experimental: true });
+  const full = await files(await configure({}, await temporary(t)));
+  const control = await files(await configure({}, await temporary(t), undefined, scenario.section, scenario.omitBefore));
+  const original = full.get('AGENTS.md');
+  const expected = original.replace(/(## Communication\n\n)Lead with[\s\S]*?(?=Use ASD-STE100)/, '$1');
+  assert.notEqual(expected, original);
+  full.set('AGENTS.md', expected);
+  assert.deepEqual(control, full);
+  await assert.rejects(configure({}, await temporary(t), undefined, scenario.section, 'Missing'), /Expected one retained/);
+  await assert.rejects(configure({}, await temporary(t), undefined, scenario.section, 'Lead with'), /Empty instruction range/);
+});
+
 test('commands fail on timeout and preserve diagnostic output', async () => {
   await assert.rejects(command('sh', ['-c',
     'printf "started\\n"; exec "$1" -e "setInterval(() => {}, 1000)"',

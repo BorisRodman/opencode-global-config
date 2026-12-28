@@ -180,10 +180,17 @@ defines `coverage-table` and `evidence-only`. Omit `variant` for a single compar
 }
 ```
 
+Before shortening or removing guidance, identify a task that exposes the specific loss.
+Grade the original and proposed wording against the same prompt, fixture and criteria.
+Remove only the targeted instructions in the control. A tie on every attempt leaves
+their contribution unresolved. Check individual criteria even when the overall scores match.
+
 Choose the comparison:
 
 - **Whole skill:** Omit `without` and `with`. Only the control loses the skill.
   For [AGENTS.md guidance](evals/agents/shift/), set `section` to a level-two heading instead.
+  To remove just the opening instructions, set `omitBefore` to the unique prefix of the
+  first paragraph to keep. The control retains the heading and the rest of the section.
 - **Existing instruction:** Use `without.instruction` as the report label and
   `without.startsWith` to select exactly one paragraph in `SKILL.md`. Only the
   control loses that block. Both arms must load the skill.
