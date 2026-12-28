@@ -17,10 +17,11 @@ Match each project by remote host and path. Treat its worktrees as one repositor
 For ambiguous numbers or branches, ask which project or divergent tip to use. Continue with unambiguous comparisons.
 
 - For a PR or MR, check state, source and target projects, branches and latest head SHA with the host.
-  Use that head even for a fork or deleted branch.
-- Honor explicit local or remote revisions. For the current branch, prefer its local tip.
-  For branches and hosted changes, use the requested base or latest remote `main` in the target repository.
-  Flag stacked changes when the host targets another branch. Ask before substituting a missing base.
+  Use that head even for a fork or deleted branch. Default to the actual target branch to isolate stacked changes.
+- For standalone branches or requested cumulative comparisons, default to the latest remote `main` in the target repository.
+  Label cumulative comparisons and identify included parent changes.
+- Honor explicit bases and local or remote revisions. For the current branch, prefer its local tip.
+  Ask before substituting a missing base.
 - Pin both tips. Compare from their merge base to the head with rename detection.
   For explicit endpoint ranges, compare those commits directly. Verify both resolved SHAs against the requested revisions.
   Fetch only missing objects without updating refs. When offline, identify cached evidence and its limits.
@@ -48,7 +49,7 @@ python3 -B "$SKILL/gather.py" "$OUT" --worktree
 
 A hosted URL also works outside a checkout. For a number or branch on a self-hosted instance,
 add `--provider github` or `--provider gitlab`. Check the collected base and head against the intended comparison.
-For different endpoints or incomplete patches, retain hosted context separately and collect `--range` with the resolved SHAs.
+For different endpoints or incomplete patches, retain hosted context separately and collect `--range` from merge base to head.
 If the intended comparison remains unavailable, report the gap instead of explaining a different diff.
 
 Read `evidence.json`, the request, and relevant contracts. Separate the stated requirement from

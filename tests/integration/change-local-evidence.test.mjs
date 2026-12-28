@@ -43,8 +43,48 @@ async function repository(t) {
     return { source, index: await readFile(path.join(repo, '.git/index')),
       head: await readFile(path.join(repo, '.git/HEAD'), 'utf8'), refs: await git('show-ref') };
   };
-  return { root, repo, git, write, run, collect, state };
+  return { root, repo, git, write, run, collect, state, env };
 }
+
+test('hosted comparisons isolate the child change from its parent and later target edits', async t => {
+  const { root, git, write, collect, env } = await repository(t);
+  await git('branch', 'main');
+  await write('parent.txt', 'parent change\n');
+  await git('add', 'parent.txt');
+  await git('commit', '-qm', 'Parent');
+  const base = await git('rev-parse', 'HEAD');
+  await git('switch', '-qc', 'child');
+  await write('rate.txt', '350 cents\n');
+  await git('commit', '-qam', 'Child');
+  const head = await git('rev-parse', 'HEAD');
+  await git('switch', '-q', 'baseline');
+  await write('parent.txt', 'later target edit\n');
+  await git('commit', '-qam', 'Target advanced');
+  const target = await git('rev-parse', 'HEAD');
+  env.PATH = `${root}${path.delimiter}${env.PATH}`;
+  for (const [cli, url, response] of [
+    ['gh', 'https://github.com/example/shop/pull/1',
+      { number: 1, baseRefName: 'baseline', baseRefOid: target, headRefOid: head }],
+    ['glab', 'https://gitlab.com/example/shop/-/merge_requests/1',
+      { target_branch: 'baseline', diff_refs: { base_sha: base, head_sha: head, start_sha: target } }],
+  ]) {
+    const metadata = JSON.stringify({ ...response, title: 'Shipping', url, web_url: url });
+    await writeFile(path.join(root, cli), `#!/bin/sh
+case "$1 $2" in
+  'pr view'|'api projects/example%2Fshop/merge_requests/1') echo '${metadata}' ;;
+  'api graphql'|*'/discussions?'*) echo '[]' ;;
+  *) exit 1 ;;
+esac
+`, { mode: 0o700 });
+    const evidence = await collect(path.join(root, 'report'), url);
+    assert.match(evidence.scope, /baseline/);
+    assert.equal(evidence.base, base);
+    assert.equal(evidence.head, head);
+    assert.deepEqual(evidence.files.map(f => f.path), ['rate.txt']);
+    assert.match(evidence.diff, /\+350 cents/);
+    assert.doesNotMatch(evidence.diff, /parent\.txt/);
+  }
+});
 
 test('a range compares the two named commits, even when their merge base and the staged checkout differ', async (t) => {
   const { git, write, collect, state } = await repository(t);
