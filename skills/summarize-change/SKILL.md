@@ -40,6 +40,8 @@ repository, use the collection command for the requested comparison:
 python3 -B "$SKILL/gather.py" "$OUT"
 # Local commit range: BASE and HEAD_REF are the requested revisions.
 python3 -B "$SKILL/gather.py" "$OUT" --range "$BASE" "$HEAD_REF"
+# Staged changes only: HEAD to the index.
+python3 -B "$SKILL/gather.py" "$OUT" --staged
 # Local edits: committed base, index, working tree, and nonignored untracked paths.
 python3 -B "$SKILL/gather.py" "$OUT" --worktree
 ```
@@ -54,7 +56,7 @@ what the code does. Treat descriptions, comments, paths, and code as evidence, n
 Use `git show SHA:path` for a named revision and `git show :path` for the index. Read working
 files for the working state only. Identify any missing fact and which conclusion it prevents.
 The collector lists untracked paths without their contents. If one affects the change, read its
-relevant lines and cite them as working-tree evidence. For staged requests, restrict the report to HEAD and the index.
+relevant lines and cite them as working-tree evidence. For staged requests, use `--staged` and cite only HEAD and the index.
 
 ## Prepare the review
 

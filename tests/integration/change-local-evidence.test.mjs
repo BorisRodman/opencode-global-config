@@ -82,6 +82,41 @@ test('a range compares the two named commits, even when their merge base and the
   assert.deepEqual(await state(), before);
 });
 
+test('staged evidence and its HTML exclude private edits and untracked names', async t => {
+  const { root, git, write, collect, state } = await repository(t);
+  const out = path.join(root, 'report');
+  await write('rate.txt', '350 cents\n');
+  await git('add', 'rate.txt');
+  await git('mv', 'src/old label', 'src/new label');
+  await write('rate.txt', 'private rate\n');
+  await write('src/new label', 'private label\n');
+  await write('private notes', 'untracked\n');
+  await write('private draft', 'not staged yet\n');
+  await git('add', '-N', 'private draft');
+  await write('.gitignore', 'private pattern\n');
+  await write('.gitattributes', 'rate.txt -diff\n');
+  const before = await state();
+  const evidence = await collect(out, '--staged');
+  assert.equal(evidence.base, await git('rev-parse', 'HEAD'));
+  assert.deepEqual(evidence.files.map(f => [f.layer, f.path, f.oldPath]), [
+    ['staged', 'rate.txt', undefined], ['staged', 'src/new label', 'src/old label'],
+  ]);
+  assert.match(evidence.diff, /^-500 cents\n\+350 cents$/m);
+  await writeFile(path.join(out, 'summary.json'), JSON.stringify({
+    overview: 'Shipping', changes: ['Update rate'], tests: ['None'],
+  }));
+  const render = await command(process.execPath, [path.join(path.dirname(gather), 'render.mjs'), out]);
+  assert.equal(render.code, 0, render.stderr);
+  const html = await readFile(path.join(out, 'overview.html'), 'utf8');
+  assert.match(html, /350 cents/);
+  assert.doesNotMatch(JSON.stringify(evidence) + html, /private (rate|label|notes|draft|pattern)|\.gitattributes|\.gitignore/);
+  assert.deepEqual(await state(), before);
+  await git('reset', '--quiet', 'HEAD');
+  const empty = await collect(out, '--staged');
+  assert.deepEqual(empty.files, []);
+  assert.doesNotMatch(empty.diff, /private|350 cents/);
+});
+
 test('working-state evidence separates both patches and lists only in-scope untracked paths on rerun', async (t) => {
   const { root, repo, git, write, collect, state } = await repository(t);
   const base = await git('rev-parse', 'HEAD');
@@ -144,6 +179,7 @@ test('invalid local selections fail without rewriting prior evidence or reviewed
   await write('evidence.json', '{"inventory":"untracked user data"}\n');
   const before = await state();
   for (const args of [
+    ['--staged', '--worktree'], ['17', '--staged'],
     ['--range', 'HEAD'], ['--range', 'HEAD', 'HEAD', '--worktree'],
     ['--range', 'HEAD', 'HEAD', '--range', 'HEAD~', 'HEAD'],
     ['--provider', 'github', '--worktree'], ['17', '--range', 'HEAD', 'HEAD'], ['17', '--worktree'],
