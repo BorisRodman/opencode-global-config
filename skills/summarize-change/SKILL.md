@@ -22,7 +22,7 @@ For ambiguous numbers or branches, ask which project or divergent tip to use. Co
   For branches and hosted changes, use the requested base or latest remote `main` in the target repository.
   Flag stacked changes when the host targets another branch. Ask before substituting a missing base.
 - Pin both tips. Compare from their merge base to the head with rename detection.
-  For explicit endpoint ranges, compare those commits directly. Never substitute the checkout.
+  For explicit endpoint ranges, compare those commits directly. Verify both resolved SHAs against the requested revisions.
   Fetch only missing objects without updating refs. When offline, identify cached evidence and its limits.
 - If a merged head produces an empty comparison, label and explain the historical host diff separately.
 
