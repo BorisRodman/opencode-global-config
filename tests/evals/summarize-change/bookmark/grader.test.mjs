@@ -51,6 +51,15 @@ test('the result must describe the new revision', async () => {
   await assert.rejects(check(html.replace('three sleeves', 'Sleeves: 3 → 1')), /Morning order/);
 });
 
+test('the morning slip can give the result before tracing the input', async () => {
+  const trace = 'The morning slip changes from Sleeves: 1 to Sleeves: 3. The command reads 13 stems.';
+  const page = html.replace('13 stems, three sleeves', trace);
+  await check(page);
+  await assert.rejects(check(page.replace('Sleeves: 3', 'Sleeves: 2')), /Morning order/);
+  await assert.rejects(check(page.replace('morning', 'evening')), /Morning order/);
+  await assert.rejects(check(page.replace('13 stems', '14 stems')), /Morning order/);
+});
+
 test('Next must reach useful content and cannot borrow code from an unlinked section', async () => {
   const disconnected = html.replace('>1234567', '></section><section id="section-3">1234567');
   await assert.rejects(check(disconnected), /Empty/);

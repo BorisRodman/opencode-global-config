@@ -39,7 +39,8 @@ function walkthrough(html) {
 function morningOrder(body, { base, head }) {
   const order = body.match(/\b13\s+stems?\b|\bslip\.mjs\s+13\b/i);
   if (!order) return false;
-  const result = body.slice(order.index + order[0].length)
+  const morning = body.slice(0, order.index).search(/\bmorning (?:order|(?:packing )?slip)\b/i);
+  const result = body.slice(morning >= 0 ? morning : order.index + order[0].length)
     .replace(/\bone\b/gi, '1').replace(/\bthree\b/gi, '3')
     .replace(/(\d+)(?:\s+sleeves?)?\s*(?:→|->|to)\s*(\d+)\b(?!\s+sleeves?)/gi, '$1 to $2 sleeves');
   const counts = [];
