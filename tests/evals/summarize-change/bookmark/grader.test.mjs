@@ -60,6 +60,14 @@ test('the morning slip can give the result before tracing the input', async () =
   await assert.rejects(check(page.replace('13 stems', '14 stems')), /Morning order/);
 });
 
+for (const trace of [
+  'The morning order has 13 stems. The morning slip prints Sleeves: 3.',
+  'The morning slip changes from Sleeves: 1 to Sleeves: 3. The morning command reads 13 stems.',
+]) {
+  test(`repeated morning references describe one order: ${trace}`, () =>
+    check(html.replace('13 stems, three sleeves', trace)));
+}
+
 test('the morning order cannot borrow a sleeve count from another order in the same section', async () => {
   const review = text => check(html.replace('13 stems, three sleeves', text));
   const evening = 'The evening order uses 3 sleeves.';
